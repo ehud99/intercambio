@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#143c2c">
+<title>Intercambio de Regalos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header class="cabecera">
+    <div class="adorno" aria-hidden="true">🎄</div>
+    <h1 id="titulo">Intercambio de Regalos</h1>
+    <p id="subtitulo" class="subtitulo"></p>
+  </header>
+
+  <section id="v-cargando" class="tarjeta centro">
+    <p>Cargando…</p>
+  </section>
+
+  <!-- Clave del panel -->
+  <section id="v-clave" class="tarjeta centro" hidden>
+    <h2>Panel</h2>
+    <p class="suave">Escribe la clave para entrar.</p>
+    <form id="form-clave">
+      <input id="clave" type="password" inputmode="numeric" autocomplete="off" aria-label="Clave" placeholder="••••">
+      <button class="boton primario" type="submit">Entrar</button>
+      <p id="clave-error" class="error" role="alert" hidden>Clave incorrecta.</p>
+    </form>
+    <p class="suave pequeno">¿Te enviaron un enlace? Ábrelo directamente desde tu WhatsApp.</p>
+  </section>
+
+  <!-- Panel -->
+  <section id="v-panel" hidden>
+    <div class="tarjeta">
+      <h2>Enlaces secretos</h2>
+      <p class="suave">Envía a cada persona su enlace. Aquí no se muestra a quién le toca regalar cada uno.</p>
+      <p class="progreso"><span id="enviados">0</span> de <span id="total">0</span> enviados</p>
+    </div>
+    <div id="lista"></div>
+  </section>
+
+  <!-- Enlace personal -->
+  <section id="v-regalo" hidden>
+    <div class="tarjeta centro">
+      <p class="saludo">Hola, <strong id="r-de"></strong></p>
+      <p class="suave">Te toca regalarle a…</p>
+      <button id="r-descubrir" class="regalo" type="button">
+        <span class="regalo-icono" aria-hidden="true">🎁</span>
+        <span>Toca para descubrir</span>
+      </button>
+      <div id="r-resultado" class="resultado" hidden>
+        <p id="r-para" class="nombre"></p>
+        <p id="r-fam" class="suave"></p>
+      </div>
+      <p class="suave pequeno">Es secreto: no compartas este enlace ni le cuentes a nadie. 🤫</p>
+    </div>
+
+    <div class="tarjeta centro">
+      <h2>Cuenta regresiva</h2>
+      <div id="cuenta" class="cuenta" aria-live="off">
+        <div><b id="c-d">0</b><span>días</span></div>
+        <div><b id="c-h">0</b><span>horas</span></div>
+        <div><b id="c-m">0</b><span>min</span></div>
+        <div><b id="c-s">0</b><span>seg</span></div>
+      </div>
+      <p id="llego" class="nombre" hidden>¡Feliz Navidad! 🎉</p>
+      <dl class="evento">
+        <div><dt>Cuándo</dt><dd id="e-fecha"></dd></div>
+        <div><dt>Dónde</dt><dd id="e-lugar"></dd></div>
+      </dl>
+      <a id="e-mapa" class="boton primario" target="_blank" rel="noopener">📍 Cómo llegar</a>
+    </div>
+  </section>
+
+  <!-- Enlace inválido -->
+  <section id="v-error" class="tarjeta centro" hidden>
+    <h2>Enlace no válido</h2>
+    <p class="suave">Este enlace no funciona. Revisa que lo hayas abierto completo o pide que te lo envíen de nuevo.</p>
+  </section>
+</main>
+
+<dialog id="modal">
+  <form id="form-wsp" method="dialog">
+    <h2>Enviar por WhatsApp</h2>
+    <p class="suave">Enlace de <strong id="m-nombre"></strong></p>
+    <label for="m-numero">Número de teléfono</label>
+    <div class="telefono">
+      <span>+</span>
+      <input id="m-prefijo" type="text" inputmode="numeric" maxlength="4" aria-label="Prefijo de país">
+      <input id="m-numero" type="tel" inputmode="numeric" autocomplete="off" placeholder="999 999 999" required>
+    </div>
+    <p id="m-error" class="error" role="alert" hidden>Escribe un número válido.</p>
+    <div class="acciones">
+      <button class="boton" type="button" id="m-cancelar">Cancelar</button>
+      <button class="boton primario" type="submit">Enviar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="aviso" class="aviso" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
