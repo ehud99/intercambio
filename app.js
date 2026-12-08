@@ -56,7 +56,6 @@
 
     $('r-de').textContent = regalo.de;
     $('r-para').textContent = regalo.para;
-    $('r-fam').textContent = 'Familia ' + regalo.fam;
     $('r-resultado').hidden = true;
     $('r-descubrir').hidden = false;
     $('r-descubrir').onclick = function () {
@@ -133,12 +132,7 @@
     var enviados = leerEnviados();
     var lista = $('lista');
     lista.textContent = '';
-    var grupos = {};
-    var orden = [];
-    personas.forEach(function (p) {
-      if (!grupos[p.f]) { grupos[p.f] = []; orden.push(p.f); }
-      grupos[p.f].push(p);
-    });
+    var ordenadas = personas.slice().sort(function (a, b) { return a.n.localeCompare(b.n, 'es'); });
 
     function actualizarConteo() {
       var n = personas.filter(function (p) { return enviados[p.c]; }).length;
@@ -146,14 +140,10 @@
       $('total').textContent = personas.length;
     }
 
-    orden.forEach(function (fam) {
-      var caja = document.createElement('div');
-      caja.className = 'tarjeta familia';
-      var h = document.createElement('h3');
-      h.textContent = 'Familia ' + fam;
-      caja.appendChild(h);
-
-      grupos[fam].forEach(function (p) {
+    var caja = document.createElement('div');
+    caja.className = 'tarjeta familia';
+    {
+      ordenadas.forEach(function (p) {
         var fila = document.createElement('div');
         fila.className = 'fila';
 
@@ -200,7 +190,7 @@
         caja.appendChild(fila);
       });
       lista.appendChild(caja);
-    });
+    }
     actualizarConteo();
   }
 
