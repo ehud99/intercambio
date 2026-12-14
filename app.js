@@ -2,6 +2,13 @@
   'use strict';
 
   var CFG = window.CONFIG || {};
+
+  // Los enlaces ya enviados apuntan a GitHub Pages, que no puede guardar deseos.
+  if (/\.github\.io$/.test(location.hostname) && CFG.sitio && location.hash.length > 1) {
+    location.replace(CFG.sitio + location.hash);
+    return;
+  }
+
   var DATA = window.SORTEO;
   var $ = function (id) { return document.getElementById(id); };
   var VISTAS = ['v-cargando', 'v-clave', 'v-panel', 'v-regalo', 'v-error'];
@@ -44,10 +51,229 @@
     avisoTimer = setTimeout(function () { el.hidden = true; }, 2200);
   }
 
+  // ---------- Lista de deseos ----------
+  var miCodigo = '';
+  var miDestino = '';
+
+  async function api(metodo, ruta, datos) {
+    var resp, cuerpo;
+    try {
+      resp = await fetch('/api/deseos' + ruta, {
+        method: metodo,
+        headers: { Authorization: 'Bearer ' + miCodigo, 'Content-Type': 'application/json' },
+        body: datos ? JSON.stringify(datos) : undefined
+      });
+      cuerpo = await resp.json();
+    } catch (e) {
+      throw new Error('No se pudo conectar. Revisa tu internet e inténtalo de nuevo.');
+    }
+    if (!resp.ok) throw new Error(cuerpo.error || 'Algo falló. Inténtalo de nuevo.');
+    return cuerpo;
+  }
+
+  function nodo(tag, clase, texto) {
+    var el = document.createElement(tag);
+    if (clase) el.className = clase;
+    if (texto) el.textContent = texto;
+    return el;
+  }
+
+  function miniatura(d) {
+    var b = nodo('button', 'miniatura');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Ver foto de ' + d.texto);
+    var img = nodo('img');
+    img.loading = 'lazy';
+    img.alt = '';
+    img.src = '/api/fotos/' + d.foto;
+    b.appendChild(img);
+    b.onclick = function () {
+      $('visor-img').src = img.src;
+      $('visor-img').alt = d.texto;
+      $('visor').showModal();
+    };
+    return b;
+  }
+  // Tocar fuera de la foto también la cierra.
+  $('visor').onclick = function (ev) { if (ev.target === $('visor')) $('visor').close(); };
+
+  function listaDeseos(deseos, vacio, alBorrar) {
+    if (!deseos.length) return nodo('p', 'suave', vacio);
+    var ul = nodo('ul', 'deseos');
+    deseos.forEach(function (d) {
+      var li = nodo('li');
+      if (d.foto) li.appendChild(miniatura(d));
+      var info = nodo('div', 'deseo');
+      info.appendChild(nodo('span', '', d.texto));
+      if (d.enlace) {
+        var a = nodo('a', '', 'Ver en la tienda');
+        a.href = d.enlace;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        info.appendChild(a);
+      }
+      li.appendChild(info);
+      if (alBorrar) {
+        var b = nodo('button', 'boton', 'Quitar');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Quitar ' + d.texto);
+        b.onclick = function () { b.disabled = true; alBorrar(d, b); };
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  async function quitarDeseo(d, boton) {
+    try {
+      await api('DELETE', '/' + d.id);
+    } catch (e) {
+      boton.disabled = false;
+      aviso(e.message);
+      return;
+    }
+    await cargarDeseos();
+  }
+
+  function pintarDeseos(datos) {
+    var de = function (nombre) {
+      var p = datos.personas.find(function (x) { return x.nombre === nombre; });
+      return p ? p.deseos : [];
+    };
+    $('d-mios').replaceChildren(listaDeseos(de(datos.yo), 'Todavía no agregaste nada.', quitarDeseo));
+    $('d-suyos').replaceChildren(
+      nodo('h3', '', 'Su lista de deseos'),
+      listaDeseos(de(miDestino), 'Todavía no escribió su lista. Vuelve a mirar en unos días.'));
+
+    var abiertas = {};
+    $('d-todos').querySelectorAll('details[open]').forEach(function (el) { abiertas[el.dataset.nombre] = true; });
+    var otras = datos.personas
+      .filter(function (p) { return p.nombre !== datos.yo && p.deseos.length; })
+      .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+    $('d-todos').replaceChildren.apply($('d-todos'), otras.length ? otras.map(function (p) {
+      var det = nodo('details');
+      det.dataset.nombre = p.nombre;
+      det.open = !!abiertas[p.nombre];
+      det.appendChild(nodo('summary', '', p.nombre + ' (' + p.deseos.length + ')'));
+      det.appendChild(listaDeseos(p.deseos));
+      return det;
+    }) : [nodo('p', 'suave', 'Nadie más ha escrito su lista todavía.')]);
+  }
+
+  async function cargarDeseos() {
+    var codigo = miCodigo;
+    try {
+      var datos = await api('GET', '');
+      if (codigo === miCodigo) pintarDeseos(datos);
+    } catch (e) {
+      if (codigo !== miCodigo) return;
+      ['d-mios', 'd-suyos', 'd-todos'].forEach(function (id) {
+        var b = nodo('button', 'boton', 'Reintentar');
+        b.type = 'button';
+        b.onclick = cargarDeseos;
+        $(id).replaceChildren(nodo('p', 'error', e.message), b);
+      });
+    }
+  }
+
+  // ---------- Foto del deseo ----------
+  var fotoElegida = null; // JPEG en base64, listo para enviar
+  var turnoFoto = 0;
+
+  function errorDeseo(texto) {
+    $('d-error').textContent = texto;
+    $('d-error').hidden = !texto;
+  }
+
+  function ponerFoto(url) {
+    fotoElegida = url ? url.slice(url.indexOf(',') + 1) : null;
+    if (url) { $('d-previa-img').src = url; } else { $('d-previa-img').removeAttribute('src'); }
+    $('d-previa').hidden = !url;
+    $('d-elegir').hidden = !!url;
+    $('d-foto').value = '';
+    $('d-camara').value = '';
+  }
+
+  function sinFoto() {
+    turnoFoto++;
+    ponerFoto(null);
+    $('d-agregar').disabled = false;
+  }
+
+  // Reduce la foto antes de enviarla. Al redibujarla también se pierde la ubicación GPS.
+  async function reducirFoto(archivo) {
+    var url = URL.createObjectURL(archivo);
+    try {
+      var img = new Image();
+      img.src = url;
+      await img.decode();
+      var lado = 1000;
+      var calidad = 0.82;
+      for (var i = 0; i < 6; i++) {
+        var escala = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+        var lienzo = document.createElement('canvas');
+        lienzo.width = Math.max(1, Math.round(img.naturalWidth * escala));
+        lienzo.height = Math.max(1, Math.round(img.naturalHeight * escala));
+        var ctx = lienzo.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+        ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+        var salida = lienzo.toDataURL('image/jpeg', calidad);
+        if (salida.length <= 300000) return salida;
+        lado *= 0.8;
+        calidad -= 0.06;
+      }
+      throw new Error('La foto sigue siendo muy pesada');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  $('d-foto').onchange = $('d-camara').onchange = async function (ev) {
+    var archivo = ev.target.files[0];
+    if (!archivo) return;
+    var turno = ++turnoFoto;
+    errorDeseo('');
+    $('d-agregar').disabled = true;
+    try {
+      var url = await reducirFoto(archivo);
+      if (turno === turnoFoto) ponerFoto(url);
+    } catch (e) {
+      if (turno === turnoFoto) {
+        ponerFoto(null);
+        errorDeseo('No se pudo abrir esa foto. Prueba con otra.');
+      }
+    }
+    if (turno === turnoFoto) $('d-agregar').disabled = false;
+  };
+  $('d-sin-foto').onclick = sinFoto;
+
+  $('form-deseo').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var enlace = $('d-enlace').value.trim();
+    if (enlace && !/^https?:\/\//i.test(enlace)) enlace = 'https://' + enlace;
+    errorDeseo('');
+    $('d-agregar').disabled = true;
+    $('d-agregar').textContent = 'Guardando…';
+    try {
+      await api('POST', '', { texto: $('d-texto').value, enlace: enlace, foto: fotoElegida });
+      $('form-deseo').reset();
+      ponerFoto(null);
+      aviso('Agregado a tu lista');
+      await cargarDeseos();
+    } catch (e) {
+      errorDeseo(e.message);
+    }
+    $('d-agregar').textContent = 'Agregar';
+    $('d-agregar').disabled = false;
+  });
+
   // ---------- Enlace personal ----------
   async function verRegalo(codigo) {
     mostrar('v-cargando');
-    var clave = await derivar(codigo.trim().toLowerCase());
+    codigo = codigo.trim().toLowerCase();
+    var clave = await derivar(codigo);
     var regalo = null;
     for (var i = 0; i < DATA.regalos.length && !regalo; i++) {
       regalo = await abrir(clave, DATA.regalos[i]);
@@ -67,7 +293,13 @@
     $('e-lugar').textContent = CFG.lugar || '';
     if (CFG.mapa) { $('e-mapa').href = CFG.mapa; } else { $('e-mapa').hidden = true; }
     iniciarCuenta();
+    miCodigo = codigo;
+    miDestino = regalo.para;
+    ['d-mios', 'd-suyos', 'd-todos'].forEach(function (id) { $(id).replaceChildren(nodo('p', 'suave', 'Cargando…')); });
+    errorDeseo('');
+    sinFoto();
     mostrar('v-regalo');
+    cargarDeseos();
   }
 
   var cuentaTimer;
@@ -103,7 +335,7 @@
   }
 
   function enlaceDe(codigo) {
-    return location.origin + location.pathname + '#' + codigo;
+    return (CFG.sitio || location.origin + location.pathname) + '#' + codigo;
   }
 
   function mensajeDe(persona) {

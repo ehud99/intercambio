@@ -9,4 +9,6 @@ window.CONFIG = {
   mapa: 'https://maps.app.goo.gl/HJdFzgJQyVETFNCF6?g_st=ic',
   // Prefijo de país que aparece por defecto al enviar por WhatsApp.
   prefijoPais: '51',
+  // Dirección con la lista de deseos. Los enlaces antiguos de GitHub Pages llevan aquí.
+  sitio: 'https://intercambio.waripoint.com/',
 };

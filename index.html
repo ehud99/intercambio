@@ -54,8 +54,39 @@
       </button>
       <div id="r-resultado" class="resultado" hidden>
         <p id="r-para" class="nombre"></p>
+        <div id="d-suyos" class="deseos-suyos"></div>
       </div>
       <p class="suave pequeno">Es secreto: no compartas este enlace ni le cuentes a nadie. 🤫</p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Mi lista de deseos</h2>
+      <p class="suave">Escribe qué te gustaría recibir. Toda la familia puede verla.</p>
+      <div id="d-mios"></div>
+      <form id="form-deseo" class="form-deseo">
+        <label for="d-texto">Me gustaría…</label>
+        <input id="d-texto" type="text" maxlength="200" autocomplete="off" placeholder="Ej.: polo azul, talla M" required>
+        <label for="d-enlace">Enlace de la tienda (opcional)</label>
+        <input id="d-enlace" type="text" inputmode="url" maxlength="1000" autocomplete="off" autocapitalize="off" placeholder="https://…">
+        <span class="etiqueta">Foto (opcional)</span>
+        <div id="d-elegir" class="elegir">
+          <input id="d-camara" class="solo-lector solo-tactil" type="file" accept="image/*" capture="environment">
+          <label for="d-camara" class="boton solo-tactil">📷 Tomar foto</label>
+          <input id="d-foto" class="solo-lector" type="file" accept="image/*">
+          <label for="d-foto" class="boton">🖼️ Elegir foto</label>
+        </div>
+        <div id="d-previa" class="previa" hidden>
+          <img id="d-previa-img" alt="Foto elegida">
+          <button id="d-sin-foto" class="boton" type="button">Quitar foto</button>
+        </div>
+        <p id="d-error" class="error" role="alert" hidden></p>
+        <button id="d-agregar" class="boton primario" type="submit">Agregar</button>
+      </form>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Las listas de la familia</h2>
+      <div id="d-todos"></div>
     </div>
 
     <div class="tarjeta centro">
@@ -98,6 +129,11 @@
       <button class="boton primario" type="submit">Enviar</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="visor" class="visor" aria-label="Foto del deseo">
+  <img id="visor-img" alt="">
+  <form method="dialog"><button class="boton" type="submit">Cerrar</button></form>
 </dialog>
 
 <div id="aviso" class="aviso" role="status" hidden></div>

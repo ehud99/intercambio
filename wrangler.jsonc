@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "intercambio",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "intercambio.waripoint.com", "custom_domain": true }],
+  // Solo se publican los archivos permitidos en .assetsignore.
+  "assets": { "directory": ".", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "intercambio", "database_id": "859bf066-0d7c-4266-b006-96e09c80c994" }
+  ]
+}

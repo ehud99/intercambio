@@ -179,6 +179,38 @@ input[type="password"], input[type="text"], input[type="tel"] {
 .evento dt { width: 68px; flex: none; color: var(--suave); font-size: 14px; padding-top: 2px; }
 .evento dd { margin: 0; font-weight: 600; }
 
+/* Lista de deseos */
+.deseos { list-style: none; margin: 8px 0; padding: 0; text-align: left; }
+.deseos li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--borde); }
+.deseos li:first-child { border-top: 0; }
+.deseo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.deseo a { display: block; padding: 4px 0; font-size: 15px; font-weight: 600; color: var(--verde-2); }
+.deseos .boton { padding: 8px 11px; font-size: 14px; }
+.deseos-suyos { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.deseos-suyos h3 { margin: 0; font-size: 16px; color: var(--verde); }
+.form-deseo { margin-top: 10px; padding-top: 4px; border-top: 1px solid var(--borde); }
+.form-deseo label:not(.boton), .etiqueta { display: block; font-weight: 600; margin: 12px 0 6px; }
+.form-deseo input { width: 100%; }
+#d-agregar { display: block; margin-top: 16px; }
+.solo-lector { position: absolute; width: 1px !important; height: 1px; opacity: 0; overflow: hidden; }
+.solo-lector:focus-visible + .boton { outline: 3px solid var(--oro); outline-offset: 2px; }
+.elegir { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
+.elegir .boton { flex: 1 1 0; padding: 11px 6px; font-size: 15px; text-align: center; white-space: nowrap; }
+/* En computadora "Tomar foto" abriría el mismo selector de archivos. */
+@media (hover: hover) and (pointer: fine) { .solo-tactil { display: none !important; } }
+.previa { display: flex; align-items: center; gap: 12px; }
+.previa img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--borde); }
+.miniatura { flex: none; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; line-height: 0; }
+.miniatura:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+.miniatura img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--borde); background: #fff; }
+.visor { text-align: center; padding: 14px; width: auto; max-width: 94vw; }
+.visor img { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto 12px; border-radius: 12px; }
+.boton:disabled { opacity: .55; cursor: default; }
+details { border-top: 1px solid var(--borde); }
+details:first-child { border-top: 0; }
+summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+summary:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+
 /* Modal */
 dialog {
   border: 0;
